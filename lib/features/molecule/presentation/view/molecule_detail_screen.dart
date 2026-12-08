@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/molecule_presentation.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,7 +10,6 @@ import '../../../../common/widgets/app_settings_actions.dart';
 import '../../../../common/widgets/load_error_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../mechanism/domain/i_mechanism_repository.dart';
-import '../../../mechanism/domain/mechanism_model.dart';
 import '../../domain/i_molecule_repository.dart';
 import '../../domain/molecule_model.dart';
 import '../bloc/detail/molecule_detail_cubit.dart';
@@ -73,11 +73,11 @@ class MoleculeDetailScreen extends StatelessWidget {
                       ),
                       MoleculeDetailLoaded(
                         :final molecule,
-                        :final mechanisms,
+                        :final mechanismsState,
                       ) =>
                         _MoleculeDetails(
                           molecule: molecule,
-                          mechanisms: mechanisms,
+                          mechanismsState: mechanismsState,
                         ),
                     };
                   },
@@ -92,10 +92,13 @@ class MoleculeDetailScreen extends StatelessWidget {
 }
 
 class _MoleculeDetails extends StatelessWidget {
-  const _MoleculeDetails({required this.molecule, required this.mechanisms});
+  const _MoleculeDetails({
+    required this.molecule,
+    required this.mechanismsState,
+  });
 
   final MoleculeModel molecule;
-  final List<MechanismModel> mechanisms;
+  final MoleculeMechanismsState mechanismsState;
 
   @override
   Widget build(BuildContext context) {
@@ -146,25 +149,40 @@ class _MoleculeDetails extends StatelessWidget {
                 const Divider(height: 24),
                 Text(l10n.mechanismsTitle, style: theme.textTheme.titleSmall),
                 const SizedBox(height: 12),
-                if (mechanisms.isEmpty)
-                  Text(l10n.noMechanisms)
-                else
-                  for (final mechanism in mechanisms)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(mechanism.description.orUnavailable(l10n)),
-                      subtitle: Text(
-                        '${l10n.mechanismId}: ${mechanism.id}\n'
-                        '${l10n.target}: ${mechanism.targetName.orUnavailable(l10n)}',
+                if (mechanismsState is MoleculeMechanismsLoading)
+                  const Center(child: CircularProgressIndicator())
+                else if (mechanismsState case MoleculeMechanismsFailure(
+                  :final error,
+                ))
+                  LoadErrorView(
+                    error: error,
+                    onRetry: context
+                        .read<MoleculeDetailCubit>()
+                        .retryMechanisms,
+                  )
+                else if (mechanismsState case MoleculeMechanismsLoaded(
+                  :final mechanisms,
+                )) ...[
+                  if (mechanisms.isEmpty)
+                    Text(l10n.noMechanisms)
+                  else
+                    for (final mechanism in mechanisms)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(mechanism.description.orUnavailable(l10n)),
+                        subtitle: Text(
+                          '${l10n.mechanismId}: ${mechanism.id}\n'
+                          '${l10n.target}: ${mechanism.targetName.orUnavailable(l10n)}',
+                        ),
+                        trailing: Tooltip(
+                          message: l10n.openMechanism,
+                          child: const Icon(Icons.chevron_right),
+                        ),
+                        onTap: () => context.push(
+                          AppRoutes.mechanism(molecule.id, mechanism.id),
+                        ),
                       ),
-                      trailing: Tooltip(
-                        message: l10n.openMechanism,
-                        child: const Icon(Icons.chevron_right),
-                      ),
-                      onTap: () => context.push(
-                        AppRoutes.mechanism(molecule.id, mechanism.id),
-                      ),
-                    ),
+                ],
               ],
             ),
           ),
