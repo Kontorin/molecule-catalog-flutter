@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../utils/molecule_presentation.dart';
+
 import '../../../../../l10n/app_localizations.dart';
 import '../../../domain/molecule_model.dart';
 import '../../utils/molecule_properties_presentation.dart';
@@ -34,7 +36,7 @@ class MoleculeCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      molecule.name,
+                      molecule.displayName,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleMedium,

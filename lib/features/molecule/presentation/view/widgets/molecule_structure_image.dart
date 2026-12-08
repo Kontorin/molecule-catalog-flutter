@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../utils/molecule_presentation.dart';
+
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../../common/theme/app_colors.dart';
@@ -26,7 +29,7 @@ class MoleculeStructureImage extends StatelessWidget {
               ? const _StructurePlaceholder()
               : SvgPicture.network(
                   imageUrl,
-                  semanticsLabel: l10n.moleculeStructure(molecule.name),
+                  semanticsLabel: l10n.moleculeStructure(molecule.displayName),
                   placeholderBuilder: (context) => const Center(
                     child: SizedBox.square(
                       dimension: 24,

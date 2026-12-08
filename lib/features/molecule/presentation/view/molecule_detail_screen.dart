@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../utils/molecule_presentation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -110,7 +112,7 @@ class _MoleculeDetails extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(molecule.name, style: theme.textTheme.titleLarge),
+                Text(molecule.displayName, style: theme.textTheme.titleLarge),
                 const SizedBox(height: 8),
                 Text(
                   molecule.id,
