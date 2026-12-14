@@ -14,7 +14,10 @@ class AdaptiveShell extends StatelessWidget {
 
     return Row(
       children: [
-        const SizedBox(width: 420, child: MoleculeListScreen()),
+        const SizedBox(
+          width: 420,
+          child: ScaffoldMessenger(child: MoleculeListScreen()),
+        ),
         const VerticalDivider(width: 1),
         Expanded(child: child),
       ],
