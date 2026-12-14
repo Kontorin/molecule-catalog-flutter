@@ -2,23 +2,33 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'app_settings_state.dart';
+import 'settings_storage.dart';
 
 class AppSettingsCubit extends Cubit<AppSettingsState> {
-  AppSettingsCubit() : super(const AppSettingsState());
+  AppSettingsCubit([SettingsStorage? storage])
+    : _storage = storage,
+      super(
+        AppSettingsState(
+          themeMode: storage?.themeMode ?? ThemeMode.light,
+          locale: storage?.locale ?? const Locale('ru'),
+        ),
+      );
 
-  void setDarkTheme(bool enabled) {
-    emit(
-      state.copyWith(
-        themeMode: enabled ? ThemeMode.dark : ThemeMode.light,
-      ),
-    );
+  final SettingsStorage? _storage;
+
+  Future<void> setDarkTheme(bool enabled) async {
+    final mode = enabled ? ThemeMode.dark : ThemeMode.light;
+    emit(state.copyWith(themeMode: mode));
+    await _storage?.setThemeMode(mode);
   }
 
-  void setLanguage(String languageCode) {
+  Future<void> setLanguage(String languageCode) async {
     if (languageCode != 'ru' && languageCode != 'en') {
       return;
     }
 
-    emit(state.copyWith(locale: Locale(languageCode)));
+    final locale = Locale(languageCode);
+    emit(state.copyWith(locale: locale));
+    await _storage?.setLocale(locale);
   }
 }

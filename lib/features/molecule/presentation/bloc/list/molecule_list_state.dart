@@ -15,6 +15,7 @@ class MoleculeListState {
     required this.query,
     this.totalCount = 0,
     this.nextOffset,
+    this.fromCache = false,
     this.status = MoleculeListStatus.loading,
     this.error,
   }) : assert(
@@ -28,6 +29,7 @@ class MoleculeListState {
   final String query;
   final int totalCount;
   final int? nextOffset;
+  final bool fromCache;
   final MoleculeListStatus status;
   final LoadException? error;
 
@@ -48,6 +50,7 @@ class MoleculeListState {
       query: query,
       totalCount: totalCount,
       nextOffset: nextOffset,
+      fromCache: fromCache,
       status: nextStatus,
       error:
           nextStatus == MoleculeListStatus.failure ||

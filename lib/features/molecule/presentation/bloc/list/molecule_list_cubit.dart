@@ -14,6 +14,7 @@ class MoleculeListCubit extends Cubit<MoleculeListState> {
   final IMoleculeRepository _repository;
   Timer? _searchDebounce;
   int _requestId = 0;
+  double scrollOffset = 0;
 
   Future<void> load() async {
     if (isClosed) return;
@@ -32,6 +33,7 @@ class MoleculeListCubit extends Cubit<MoleculeListState> {
           molecules: page.molecules,
           totalCount: page.totalCount,
           nextOffset: page.nextOffset,
+          fromCache: page.fromCache,
           status: MoleculeListStatus.loaded,
         ),
       );
@@ -67,6 +69,7 @@ class MoleculeListCubit extends Cubit<MoleculeListState> {
           query: query,
           totalCount: page.totalCount,
           nextOffset: page.nextOffset,
+          fromCache: state.fromCache || page.fromCache,
           status: MoleculeListStatus.loaded,
         ),
       );
@@ -85,6 +88,7 @@ class MoleculeListCubit extends Cubit<MoleculeListState> {
     if (isClosed || query == state.query) return;
     _searchDebounce?.cancel();
     _requestId++;
+    scrollOffset = 0;
     emit(MoleculeListState(molecules: [], query: query));
     _searchDebounce = Timer(
       const Duration(milliseconds: 300),
