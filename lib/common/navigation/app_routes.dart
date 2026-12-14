@@ -1,5 +1,6 @@
 class AppRoutes {
   static const list = '/';
+  static const favorites = '/favorites';
 
   static const moleculeIdParameter = 'id';
   static const mechanismIdParameter = 'mechanismId';

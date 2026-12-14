@@ -8,10 +8,16 @@ import '../../utils/molecule_properties_presentation.dart';
 import 'molecule_structure_image.dart';
 
 class MoleculeCard extends StatelessWidget {
-  const MoleculeCard({super.key, required this.molecule, required this.onTap});
+  const MoleculeCard({
+    super.key,
+    required this.molecule,
+    required this.onTap,
+    this.trailing,
+  });
 
   final MoleculeModel molecule;
   final VoidCallback onTap;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +66,7 @@ class MoleculeCard extends StatelessWidget {
                   ],
                 ),
               ),
+              ?trailing,
             ],
           ),
         ),

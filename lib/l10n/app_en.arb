@@ -52,5 +52,29 @@
   "actionType": "Action type",
   "targetId": "Target ID",
   "sourceMoleculeId": "Molecule form ID",
-  "parentMoleculeId": "Parent molecule ID"
+  "parentMoleculeId": "Parent molecule ID",
+  "favoritesTitle": "Favorites",
+  "openFavorites": "Open favorites",
+  "noFavorites": "No favorite molecules yet",
+  "addToFavorites": "Add to favorites",
+  "removeFromFavorites": "Remove from favorites",
+  "favoritesLoadError": "Unable to load favorites",
+  "favoritesSaveError": "Unable to save favorites. Please try again.",
+  "exportFavorites": "Export favorites",
+  "exportDownloaded": "The favorites file was sent to the browser for download",
+  "exportSaved": "Favorites file saved: {path}",
+  "@exportSaved": {
+    "placeholders": {
+      "path": { "type": "String" }
+    }
+  },
+  "exportNotSupported": "File export is not supported on this platform",
+  "exportFailed": "Unable to export favorites: {reason}",
+  "@exportFailed": {
+    "placeholders": {
+      "reason": { "type": "String" }
+    }
+  },
+  "cachedData": "Showing saved data",
+  "selectMolecule": "Select a molecule from the list on the left"
 }

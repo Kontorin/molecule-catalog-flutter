@@ -52,5 +52,29 @@
   "actionType": "Тип действия",
   "targetId": "ID мишени",
   "sourceMoleculeId": "ID формы молекулы",
-  "parentMoleculeId": "ID исходной молекулы"
+  "parentMoleculeId": "ID исходной молекулы",
+  "favoritesTitle": "Избранное",
+  "openFavorites": "Открыть избранное",
+  "noFavorites": "В избранном пока нет молекул",
+  "addToFavorites": "Добавить в избранное",
+  "removeFromFavorites": "Убрать из избранного",
+  "favoritesLoadError": "Не удалось загрузить избранное",
+  "favoritesSaveError": "Не удалось сохранить избранное. Попробуйте ещё раз.",
+  "exportFavorites": "Экспортировать избранное",
+  "exportDownloaded": "Файл избранного передан браузеру для скачивания",
+  "exportSaved": "Файл избранного сохранён: {path}",
+  "@exportSaved": {
+    "placeholders": {
+      "path": { "type": "String" }
+    }
+  },
+  "exportNotSupported": "Экспорт файлов на этой платформе не поддерживается",
+  "exportFailed": "Не удалось экспортировать избранное: {reason}",
+  "@exportFailed": {
+    "placeholders": {
+      "reason": { "type": "String" }
+    }
+  },
+  "cachedData": "Показаны сохранённые данные",
+  "selectMolecule": "Выберите молекулу в списке слева"
 }

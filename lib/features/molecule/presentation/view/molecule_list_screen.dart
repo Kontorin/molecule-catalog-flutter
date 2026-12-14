@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../common/layout/breakpoints.dart';
 import '../../../../common/navigation/app_routes.dart';
 import '../../../../common/widgets/app_settings_actions.dart';
 import '../../../../common/widgets/load_error_view.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../bloc/list/molecule_list_cubit.dart';
 import '../bloc/list/molecule_list_state.dart';
+import 'widgets/cache_banner.dart';
 import 'widgets/molecule_card.dart';
 
 class MoleculeListScreen extends StatefulWidget {
@@ -18,16 +20,24 @@ class MoleculeListScreen extends StatefulWidget {
 }
 
 class _MoleculeListScreenState extends State<MoleculeListScreen> {
+  late final MoleculeListCubit _cubit;
   late final TextEditingController _searchController;
-  final ScrollController _scrollController = ScrollController();
+  late final ScrollController _scrollController;
 
   @override
   void initState() {
     super.initState();
-    _searchController = TextEditingController(
-      text: context.read<MoleculeListCubit>().state.query,
-    );
-    _scrollController.addListener(_loadNextPage);
+    _cubit = context.read<MoleculeListCubit>();
+    _searchController = TextEditingController(text: _cubit.state.query);
+    _scrollController = _MoleculeListScrollController(_cubit)
+      ..addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (_scrollController.hasClients) {
+      _cubit.scrollOffset = _scrollController.offset;
+    }
+    _loadNextPage();
   }
 
   void _loadNextPage() {
@@ -45,6 +55,9 @@ class _MoleculeListScreenState extends State<MoleculeListScreen> {
 
   @override
   void dispose() {
+    if (_scrollController.hasClients) {
+      _cubit.scrollOffset = _scrollController.offset;
+    }
     _searchController.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -58,7 +71,20 @@ class _MoleculeListScreenState extends State<MoleculeListScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.catalogTitle),
-        actions: const [AppSettingsActions()],
+        actions: [
+          IconButton(
+            tooltip: l10n.openFavorites,
+            icon: const Icon(Icons.star_outline),
+            onPressed: () {
+              if (Breakpoints.isExpanded(context)) {
+                context.go(AppRoutes.favorites);
+              } else {
+                context.push(AppRoutes.favorites);
+              }
+            },
+          ),
+          const AppSettingsActions(),
+        ],
       ),
       body: SafeArea(
         child: BlocConsumer<MoleculeListCubit, MoleculeListState>(
@@ -73,6 +99,7 @@ class _MoleculeListScreenState extends State<MoleculeListScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (state.fromCache) const CacheBanner(),
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -130,9 +157,6 @@ class _MoleculeListScreenState extends State<MoleculeListScreen> {
                       state.molecules.isEmpty
                           ? Center(child: Text(l10n.nothingFound))
                           : ListView.builder(
-                              key: const PageStorageKey<String>(
-                                'molecule-list',
-                              ),
                               controller: _scrollController,
                               padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
                               itemCount:
@@ -147,9 +171,16 @@ class _MoleculeListScreenState extends State<MoleculeListScreen> {
                                 return MoleculeCard(
                                   key: ValueKey(molecule.id),
                                   molecule: molecule,
-                                  onTap: () => context.push(
-                                    AppRoutes.molecule(molecule.id),
-                                  ),
+                                  onTap: () {
+                                    final route = AppRoutes.molecule(
+                                      molecule.id,
+                                    );
+                                    if (Breakpoints.isExpanded(context)) {
+                                      context.go(route);
+                                    } else {
+                                      context.push(route);
+                                    }
+                                  },
                                 );
                               },
                             ),
@@ -162,6 +193,15 @@ class _MoleculeListScreenState extends State<MoleculeListScreen> {
       ),
     );
   }
+}
+
+class _MoleculeListScrollController extends ScrollController {
+  _MoleculeListScrollController(this._cubit) : super(keepScrollOffset: false);
+
+  final MoleculeListCubit _cubit;
+
+  @override
+  double get initialScrollOffset => _cubit.scrollOffset;
 }
 
 class _PaginationFooter extends StatelessWidget {
