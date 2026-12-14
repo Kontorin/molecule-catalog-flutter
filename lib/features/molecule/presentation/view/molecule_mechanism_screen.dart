@@ -5,6 +5,7 @@ import '../utils/molecule_presentation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../common/layout/breakpoints.dart';
 import '../../../../common/navigation/app_routes.dart';
 import '../../../../common/widgets/app_settings_actions.dart';
 import '../../../../common/widgets/load_error_view.dart';
@@ -40,7 +41,9 @@ class MoleculeMechanismScreen extends StatelessWidget {
         appBar: AppBar(
           automaticallyImplyLeading: false,
           title: Text(l10n.mechanismTitle),
-          actions: const [AppSettingsActions()],
+          actions: [
+            if (!Breakpoints.isExpanded(context)) const AppSettingsActions(),
+          ],
         ),
         body: SafeArea(
           child: Column(

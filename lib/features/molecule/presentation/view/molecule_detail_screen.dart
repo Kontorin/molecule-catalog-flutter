@@ -5,6 +5,7 @@ import '../utils/molecule_presentation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../common/layout/breakpoints.dart';
 import '../../../../common/navigation/app_routes.dart';
 import '../../../../common/widgets/app_settings_actions.dart';
 import '../../../../common/widgets/load_error_view.dart';
@@ -16,6 +17,7 @@ import '../bloc/detail/molecule_detail_cubit.dart';
 import '../bloc/detail/molecule_detail_state.dart';
 import '../utils/catalog_value_presentation.dart';
 import '../utils/molecule_properties_presentation.dart';
+import 'widgets/favorite_button.dart';
 import 'widgets/molecule_structure_image.dart';
 
 class MoleculeDetailScreen extends StatelessWidget {
@@ -36,7 +38,9 @@ class MoleculeDetailScreen extends StatelessWidget {
         appBar: AppBar(
           automaticallyImplyLeading: false,
           title: Text(l10n.catalogTitle),
-          actions: const [AppSettingsActions()],
+          actions: [
+            if (!Breakpoints.isExpanded(context)) const AppSettingsActions(),
+          ],
         ),
         body: SafeArea(
           child: Column(
@@ -115,7 +119,17 @@ class _MoleculeDetails extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(molecule.displayName, style: theme.textTheme.titleLarge),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        molecule.displayName,
+                        style: theme.textTheme.titleLarge,
+                      ),
+                    ),
+                    FavoriteButton(molecule: molecule),
+                  ],
+                ),
                 const SizedBox(height: 8),
                 Text(
                   molecule.id,
