@@ -52,6 +52,10 @@
   `path_provider` и `dart:io` на Windows. Результат представлен sealed-классом
   `ExportResult`: `SavedTo`, `Downloaded`, `NotSupported`, `ExportFailed`.
   Каждый исход сопровождается сообщением; при записи на диск показывается путь.
+- Добавлен собственный service worker для файлов приложения и локальная загрузка
+  CanvasKit. Worker не кэширует ChEMBL API: данные выбирает репозиторий.
+  Сетевой клиент учитывает Offline браузера, чтобы HTTP-кэш не скрывал
+  отсутствие сети.
 - Обновлены русский и английский интерфейсы и README с командами запуска
   обоих таргетов. Для браузера указан фиксированный порт `8080`, чтобы адрес
   приложения и его хранилище не менялись при перезапуске.
@@ -59,7 +63,7 @@
 ### Проверка
 
 Успешно выполнены генерация DTO, `flutter analyze --no-pub`,
-`flutter build web --no-pub` и `flutter build windows --no-pub`.
+`flutter build web --no-pub --no-web-resources-cdn` и `flutter build windows --no-pub`.
 Тесты для ЛР6 не добавлялись и не запускались.
 
 В Web вручную проверены:
@@ -76,12 +80,16 @@
 - скачивание JSON и сообщение на экране. Файл появился в папке
   «Загрузки», его содержимое проверено.
 
-Для проверки недоступности API использовалась временная блокировка запросов
-к ChEMBL через CSP локального сервера. Код приложения для этого не менялся.
-После снятия блокировки проверен возврат к сетевым данным.
-Сценарий F12 → Network → Offline → обновление страницы отдельно ещё
-не подтверждён. Для Windows подтверждена сборка; ручные сценарии
-сохранения настроек, избранного, офлайн-данных и экспорта ещё нужно пройти.
+Дополнительно в Chrome выполнен сценарий F12 → Network → Offline →
+обновление страницы. Проверка повторена с включённым Disable cache:
+приложение загрузилось через собственный service worker, список показал
+плашку «Показаны сохранённые данные», избранное — название и свойства
+молекулы с заглушкой изображения. Повторное обновление списка также успешно.
+Внешние картинки могут отмечаться ошибками в Network; файлы приложения
+возвращаются из Cache Storage. HTTP-кэш API для офлайн-плашки не используется.
+
+На Windows проверены запуск, восстановление избранного и тёмной темы после
+перезапуска, экспорт JSON и сообщение с фактическим путём к созданному файлу.
 
 ### Запуск
 
@@ -96,8 +104,13 @@ dart run build_runner build
 Web:
 
 ```bash
-flutter run -d chrome --web-port 8080
+flutter build web --no-web-resources-cdn
+python -m http.server 8080 --directory build/web
 ```
+
+Открыть `http://localhost:8080`, дождаться загрузки списка, затем включить
+Offline и обновить страницу. Для этой проверки используется Web-сборка;
+отладочный `flutter run` требует доступного отладочного сервера.
 
 Windows:
 
@@ -110,11 +123,11 @@ flutter run -d windows
 
 ## Скриншоты
 
-### Сохранённые данные при недоступном API
+### Offline и обновление страницы в Chrome
 
 | Список с плашкой | Избранное с названием и заглушкой |
 | --- | --- |
-| ![Список из кэша](https://raw.githubusercontent.com/Kontorin/molecule-catalog-flutter/feature/lab-6_storage/docs/screenshots/lab6-web-offline.jpg) | ![Избранное без доступа к API](https://raw.githubusercontent.com/Kontorin/molecule-catalog-flutter/feature/lab-6_storage/docs/screenshots/lab6-web-favorites-offline.jpg) |
+| ![Список из кэша](https://raw.githubusercontent.com/Kontorin/molecule-catalog-flutter/feature/lab-6_storage/docs/screenshots/lab6-web-offline.jpg) | ![Избранное после обновления в Offline](https://raw.githubusercontent.com/Kontorin/molecule-catalog-flutter/feature/lab-6_storage/docs/screenshots/lab6-web-favorites-offline.jpg) |
 
 Без сохранённых данных отображается ошибка с кнопкой «Повторить»:
 
@@ -122,15 +135,7 @@ flutter run -d windows
 
 ### Local Storage
 
-**Осталось приложить:** F12 → Application → Local Storage → адрес приложения.
-На снимке должны быть видны ключи настроек, страницы и избранного:
-`theme_mode`, `locale`, `molecule_page__0_20`, `molecule_favorites`.
-Перед снимком изменить тему и язык, загрузить список и добавить молекулу
-в избранное. Рекомендуемое имя файла: `lab6-web-storage.png`.
-
-<!-- После добавления снимка заменить абзац выше изображением:
-![Local Storage](https://raw.githubusercontent.com/Kontorin/molecule-catalog-flutter/feature/lab-6_storage/docs/screenshots/lab6-web-storage.png)
--->
+![Ключи настроек, кэша и избранного](https://raw.githubusercontent.com/Kontorin/molecule-catalog-flutter/feature/lab-6_storage/docs/screenshots/lab6-web-storage.png)
 
 ### Узкое и широкое окно
 
@@ -152,25 +157,13 @@ flutter run -d windows
 
 <img src="https://raw.githubusercontent.com/Kontorin/molecule-catalog-flutter/feature/lab-6_storage/docs/screenshots/lab6-web-export.jpg" alt="Сообщение о скачивании избранного" width="400">
 
-**Осталось приложить:** снимок загрузок браузера или папки «Загрузки»,
-где виден скачанный `molecule_favorites.json`.
-Рекомендуемое имя снимка: `lab6-web-download.png`.
-
-<!-- После добавления снимка заменить абзац выше изображением:
-![Скачанный JSON](https://raw.githubusercontent.com/Kontorin/molecule-catalog-flutter/feature/lab-6_storage/docs/screenshots/lab6-web-download.png)
--->
+![Скачанный файл избранного](https://raw.githubusercontent.com/Kontorin/molecule-catalog-flutter/feature/lab-6_storage/docs/screenshots/lab6-web-download.png)
 
 ### Второй таргет — Windows
 
-**Осталось приложить:** приложение Windows со списком или избранным
-и сообщение после экспорта с полным путём к `molecule_favorites.json`.
-Рекомендуемые имена: `lab6-windows.png`, `lab6-windows-export.png`.
-
-<!-- После добавления снимков заменить абзац выше таблицей:
-| Приложение Windows | Экспорт с путём к файлу |
+| Избранное после перезапуска | Экспорт с путём к файлу |
 | --- | --- |
 | ![Windows](https://raw.githubusercontent.com/Kontorin/molecule-catalog-flutter/feature/lab-6_storage/docs/screenshots/lab6-windows.png) | ![Экспорт Windows](https://raw.githubusercontent.com/Kontorin/molecule-catalog-flutter/feature/lab-6_storage/docs/screenshots/lab6-windows-export.png) |
--->
 
 ## Известные проблемы
 
