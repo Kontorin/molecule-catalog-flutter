@@ -16,19 +16,29 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
 
   final SettingsStorage? _storage;
 
-  Future<void> setDarkTheme(bool enabled) async {
+  Future<bool> setDarkTheme(bool enabled) async {
     final mode = enabled ? ThemeMode.dark : ThemeMode.light;
     emit(state.copyWith(themeMode: mode));
-    await _storage?.setThemeMode(mode);
+    try {
+      await _storage?.setThemeMode(mode);
+      return true;
+    } on Object {
+      return false;
+    }
   }
 
-  Future<void> setLanguage(String languageCode) async {
+  Future<bool> setLanguage(String languageCode) async {
     if (languageCode != 'ru' && languageCode != 'en') {
-      return;
+      return false;
     }
 
     final locale = Locale(languageCode);
     emit(state.copyWith(locale: locale));
-    await _storage?.setLocale(locale);
+    try {
+      await _storage?.setLocale(locale);
+      return true;
+    } on Object {
+      return false;
+    }
   }
 }

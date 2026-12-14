@@ -23,14 +23,20 @@ class AppSettingsActions extends StatelessWidget {
               message: l10n.darkTheme,
               child: Switch(
                 value: state.themeMode == ThemeMode.dark,
-                onChanged: cubit.setDarkTheme,
+                onChanged: (enabled) async {
+                  final saved = await cubit.setDarkTheme(enabled);
+                  if (context.mounted && !saved) _showSaveError(context);
+                },
               ),
             ),
             PopupMenuButton<String>(
               tooltip: l10n.language,
               icon: const Icon(Icons.language),
               initialValue: state.locale.languageCode,
-              onSelected: cubit.setLanguage,
+              onSelected: (language) async {
+                final saved = await cubit.setLanguage(language);
+                if (context.mounted && !saved) _showSaveError(context);
+              },
               itemBuilder: (context) => [
                 PopupMenuItem(value: 'ru', child: Text(l10n.russian)),
                 PopupMenuItem(value: 'en', child: Text(l10n.english)),
@@ -39,6 +45,12 @@ class AppSettingsActions extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+
+  void _showSaveError(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context)!.settingsSaveError)),
     );
   }
 }

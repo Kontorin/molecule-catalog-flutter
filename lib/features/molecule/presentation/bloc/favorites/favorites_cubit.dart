@@ -49,7 +49,9 @@ class FavoritesCubit extends Cubit<FavoritesState> {
       return true;
     } on Object {
       if (!isClosed) {
-        emit(FavoritesState(molecules: previous, hasError: true));
+        // A write failure must not turn a successfully loaded list into a
+        // loading error. The caller shows the failure and can retry toggle.
+        emit(FavoritesState(molecules: previous));
       }
       return false;
     }

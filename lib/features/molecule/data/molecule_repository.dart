@@ -7,14 +7,13 @@ import 'data_sources/i_local_molecule_data_source.dart';
 import 'mappers/molecule_mapper.dart';
 import 'mappers/molecule_page_mapper.dart';
 import 'mappers/stored_molecule_mapper.dart';
+import 'molecule_page_size.dart';
 
 class MoleculeRepository implements IMoleculeRepository {
   MoleculeRepository(this._dataSource, this._local);
 
   final IMoleculeDataSource _dataSource;
   final ILocalMoleculeDataSource _local;
-
-  static const int _pageSize = 20;
 
   @override
   Future<MoleculePageModel> getMolecules({
@@ -34,7 +33,7 @@ class MoleculeRepository implements IMoleculeRepository {
       final stored = await _local.getPage(
         query: query,
         offset: offset,
-        limit: _pageSize,
+        limit: moleculePageSize,
       );
       if (stored == null) rethrow;
       return stored.toModel();
@@ -44,7 +43,7 @@ class MoleculeRepository implements IMoleculeRepository {
       await _local.savePage(
         query: query,
         offset: offset,
-        limit: _pageSize,
+        limit: moleculePageSize,
         page: page.toStored(),
       );
     } on Object {

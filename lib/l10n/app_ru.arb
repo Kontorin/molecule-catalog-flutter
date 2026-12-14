@@ -1,5 +1,6 @@
 {
   "@@locale": "ru",
+  "settingsSaveError": "Не удалось сохранить настройки. Они применены только для текущего запуска.",
   "catalogTitle": "Каталог молекул",
   "libraryTitle": "Библиотека молекул",
   "recordCount": "Показано: {count} из {total}",

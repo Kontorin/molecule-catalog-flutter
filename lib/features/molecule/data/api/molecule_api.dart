@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../dto/molecule_dto.dart';
 import '../dto/molecule_list_dto.dart';
+import '../molecule_page_size.dart';
 
 class MoleculeApi {
   MoleculeApi(this._dio);
@@ -20,7 +21,7 @@ class MoleculeApi {
     final response = await _dio.get<Map<String, dynamic>>(
       'molecule.json',
       queryParameters: {
-        'limit': 20,
+        'limit': moleculePageSize,
         'offset': offset,
         'only':
             'molecule_chembl_id,pref_name,molecule_properties,structure_type',

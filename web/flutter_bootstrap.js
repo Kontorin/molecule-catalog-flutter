@@ -7,8 +7,16 @@ async function startCatalog() {
   );
   if (isBuiltApp && 'serviceWorker' in navigator) {
     try {
-      await navigator.serviceWorker.register('offline_worker.js', { updateViaCache: 'none' });
-      const registration = await navigator.serviceWorker.ready;
+      let timeout;
+      const registration = await Promise.race([
+        (async () => {
+          await navigator.serviceWorker.register('offline_worker.js', { updateViaCache: 'none' });
+          return navigator.serviceWorker.ready;
+        })(),
+        new Promise((_, reject) => {
+          timeout = setTimeout(() => reject(new Error('Offline storage initialization timed out')), 10000);
+        }),
+      ]).finally(() => clearTimeout(timeout));
       if (!navigator.serviceWorker.controller) {
         await new Promise((resolve) => {
           navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true });

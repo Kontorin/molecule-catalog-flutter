@@ -1,5 +1,6 @@
 {
   "@@locale": "en",
+  "settingsSaveError": "Unable to save settings. They apply only to the current session.",
   "catalogTitle": "Molecule catalog",
   "libraryTitle": "Molecule library",
   "recordCount": "Showing: {count} of {total}",
